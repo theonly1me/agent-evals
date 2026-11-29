@@ -4,7 +4,7 @@ A suite describes the behavior a product expects from its prompts. Run it once t
 
 ## Add a case
 
-Run these commands from the root of the product repository. For a source checkout, use `bun run /path/to/agent-evals/packages/cli/src/main.ts` in place of `agent-evals`.
+Run these commands from the root of the product repository with a CLI that includes `smoke add`. To use the source revision, run `bun install --frozen-lockfile` in the framework checkout first. From the product, use `bun run /path/to/agent-evals/packages/cli/src/main.ts` in place of `agent-evals`.
 
 ```sh
 agent-evals smoke add skills/shipping destination-code --new-skill

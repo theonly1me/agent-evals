@@ -2,7 +2,7 @@
   "name": "@agent-evals/cli",
   "private": true,
   "type": "module",
-  "description": "The experiment harness for coding agents. Know if a change made your agent better.",
+  "description": "Run prompt regression checks and compare coding agent experiments.",
   "keywords": [
     "evals",
     "coding-agents",
