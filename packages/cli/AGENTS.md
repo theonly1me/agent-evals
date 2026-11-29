@@ -34,3 +34,5 @@ The `agent-evals` command. It parses arguments, calls the other packages, and pr
 Run `bun test` in this folder. The tests use synthetic data and public fixtures, and they call no model.
 
 Update this file in the same commit when you change the package purpose, public exports, dependencies, or a rule above.
+
+The smoke command renders a product suite and reports a benchmark or a paired check.

@@ -47,3 +47,5 @@ export {
   type Store,
   storeOf,
 } from "./store";
+export { smokeFromFiles, type SmokeReport } from "./smoke";
+export { renderSmokeSuite } from "./smoke/render";

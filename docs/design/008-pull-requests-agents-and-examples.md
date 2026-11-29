@@ -38,3 +38,16 @@ A new user also needs proof that one experiment format fits different evaluation
 - `examples/code-review/example.test.ts` compares the totals of the run records with the totals that the benchmark published.
 - `examples/agent-experience/example.test.ts` runs the experiment with a scripted subject in place of the agent.
 - `examples/no-comments/example.test.ts` runs the grader on the reference solution and on the seed code.
+
+## Prompt standards in pull requests
+
+A product describes a case with its watched paths, production prompt, synthetic input, and required output.
+The same case runs once as a benchmark or against two revisions in a pull request.
+An author supplies data or renders it from a production prompt builder.
+The runner owns model calls, limits, scoring, and the report.
+
+First, read the two suites and match changed paths against either revision.
+Next, use the base standard to grade both outputs under the same model and limits.
+Confirm a new failure on both revisions. Keep a provider failure separate from a failed standard.
+Finally, publish the report before applying the configured merge gate.
+A separate job renders product inputs without model credentials.

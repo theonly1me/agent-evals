@@ -1,0 +1,36 @@
+name: Render prompt standards
+description: Export a consumer suite as data in a credential-free job.
+inputs:
+  suite:
+    required: true
+    description: Product JSON suite or module with a default suite export.
+  allow-missing:
+    required: false
+    default: "false"
+    description: Render an empty suite when this revision predates the suite.
+outputs:
+  file:
+    description: Rendered suite file.
+    value: ${{ steps.render.outputs.file }}
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      with:
+        bun-version: 1.4.2
+    - id: render
+      shell: bash
+      env:
+        SUITE: ${{ inputs.suite }}
+        ALLOW_MISSING: ${{ inputs.allow-missing }}
+      run: |
+        set -euo pipefail
+        root="$(cd "$GITHUB_ACTION_PATH/../.." && pwd)"
+        file="$RUNNER_TEMP/suite.json"
+        if [[ ! -e "$SUITE" && "$ALLOW_MISSING" == true ]]; then
+          echo '{"version":1,"cases":[]}' > "$file"
+        else
+          (cd "$root" && bun install --frozen-lockfile --ignore-scripts)
+          bun "$root/packages/cli/src/main.ts" smoke render "$SUITE" > "$file"
+        fi
+        echo "file=$file" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,46 @@
+name: Check prompt standards
+description: Compare rendered prompt suites and update the pull request report.
+inputs:
+  base:
+    description: Rendered base suite.
+    required: true
+  candidate:
+    description: Rendered candidate suite.
+    required: true
+  settings:
+    description: JSON with provider, model, selector, gate and limits.
+    required: false
+    default: "{}"
+  comment:
+    description: Update one bot comment on the pull request.
+    required: false
+    default: "true"
+  github-token:
+    description: Token with pull request read and optional write access.
+    required: false
+    default: ${{ github.token }}
+outputs:
+  report:
+    description: Markdown report path.
+    value: ${{ steps.run.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      with:
+        bun-version: 1.4.2
+    - name: Install the pinned runner
+      shell: bash
+      run: cd "$GITHUB_ACTION_PATH/.." && bun install --frozen-lockfile --ignore-scripts
+    - id: run
+      shell: bash
+      env:
+        BASE_SUITE: ${{ inputs.base }}
+        CANDIDATE_SUITE: ${{ inputs.candidate }}
+        AGENT_EVALS_SETTINGS: ${{ inputs.settings }}
+        POST_COMMENT: ${{ inputs.comment }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        FILE_COUNT: ${{ github.event.pull_request.changed_files }}
+      run: bash "$GITHUB_ACTION_PATH/report.sh"

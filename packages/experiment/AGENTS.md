@@ -8,7 +8,7 @@ The runner: it reads an experiment, freezes its design, runs each arm on each ta
 
 - Package name: `@agent-evals/experiment`
 - Workspace dependencies: `@agent-evals/records`, `@agent-evals/statistics`, `@agent-evals/verdict`
-- External dependencies: `zod`
+- External dependencies: `@ai-sdk/anthropic`, `@ai-sdk/openai`, `@ai-sdk/openai-compatible`, `@anthropic-ai/sdk`, `ai`, `zod`
 - Export subpaths: `.`
 
 <!-- package-facts:end -->
@@ -46,3 +46,5 @@ The runner: it reads an experiment, freezes its design, runs each arm on each ta
 Run `bun test` in this folder. The tests use synthetic data and public fixtures, and they call no model.
 
 Update this file in the same commit when you change the package purpose, public exports, dependencies, or a rule above.
+
+The smoke runner matches changed paths, calls the configured model, and checks a product standard on both revisions.

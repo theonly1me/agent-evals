@@ -69,3 +69,22 @@ jobs:
             echo "the action gave the verdict '$VERDICT', expected 'better'" >&2
             exit 1
           fi
+
+      - name: Render the prompt standard
+        id: smoke-suite
+        uses: ./smoke/render
+        with:
+          suite: examples/prompt-standards/suite.json
+      - name: Start with an empty baseline
+        run: echo '{"version":1,"cases":[]}' > "$RUNNER_TEMP/empty-suite.json"
+      - name: Run a smoke check without a model key
+        id: smoke
+        uses: ./smoke
+        with:
+          base: ${{ runner.temp }}/empty-suite.json
+          candidate: ${{ steps.smoke-suite.outputs.file }}
+          comment: "false"
+      - name: Check the incomplete result
+        env:
+          REPORT: ${{ steps.smoke.outputs.report }}
+        run: grep -F "incomplete" "$REPORT" && grep -F "missing OPENAI_API_KEY" "$REPORT"

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "delivery-label",
+      "description": "Return the destination code without extra words.",
+      "watch": ["prompts/delivery/**"],
+      "related": ["src/shipping/**"],
+      "prompt": "Return only the destination code from the shipment.",
+      "input": "The destination code is LIL.",
+      "standard": { "text": "LIL" }
+    }
+  ]
+}

@@ -108,3 +108,5 @@ This comes from a survey of public documentation in November 2026. Harbor, Inspe
 ## License
 
 MIT OR Apache-2.0
+
+Check a production prompt in CI with [prompt standards](docs/prompt-standards.md).
