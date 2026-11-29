@@ -82,7 +82,7 @@ Add `--base base.json --changed paths.json` for a paired check. The paths file i
 
 ## Run in GitHub Actions
 
-Copy this file to `.github/workflows/prompt-evals.yml` in the product repository. Use the same caller for new cases. Store the provider key in a GitHub Actions secret.
+Copy the [starter workflow](../examples/prompt-standards/prompt-evals.yml) to `.github/workflows/prompt-evals.yml` in the product repository. Use the same caller for new cases. Store the provider key in a GitHub Actions secret.
 
 ```yaml
 name: Prompt evals

@@ -1,0 +1,12 @@
+name: Prompt evals
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  prompts:
+    uses: theonly1me/agent-evals/.github/workflows/prompt-evals.yml@c0b3830f6397ae8a6b1fbc0e54c15e4446ce0fdd
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

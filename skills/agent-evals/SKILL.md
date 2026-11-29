@@ -14,7 +14,7 @@ description: Add and review prompt or skill evals, run one-off smoke checks, com
 5. For a one-off benchmark, render the suite without credentials. Run the rendered JSON with the approved model and budget.
 6. For PRs, use the framework's reusable prompt workflow. Review changed expectations, uncovered skills, incomplete cases, and confirmed regressions in its report.
 
-The [prompt standards guide](../../docs/prompt-standards.md) gives the file format and the copyable workflow. Use a revision that has the smoke authoring commands.
+In the framework checkout, `docs/prompt-standards.md` gives the file format. Copy `examples/prompt-standards/prompt-evals.yml` into the consumer’s `.github/workflows/` folder. Use a revision that has the smoke authoring commands.
 
 ## Statistical experiments and saved results
 
