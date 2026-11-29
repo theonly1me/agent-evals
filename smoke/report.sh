@@ -6,6 +6,9 @@ echo "report=$report" >> "$GITHUB_OUTPUT"
 arguments=(smoke "$CANDIDATE_SUITE" --base "$BASE_SUITE")
 if [[ -n "${PR_NUMBER:-}" ]]; then
   echo "Commit: \`$PR_HEAD\`" > "$report"
+  if [[ -n "${BASE_SHA:-}" && -n "${CANDIDATE_SHA:-}" ]]; then
+    echo "Base: \`$BASE_SHA\`. Candidate: \`$CANDIDATE_SHA\`." >> "$report"
+  fi
   count="${FILE_COUNT:-}"
   if [[ -z "$count" ]]; then
     count="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .changed_files || true)"

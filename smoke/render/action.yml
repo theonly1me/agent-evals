@@ -4,6 +4,10 @@ inputs:
   suite:
     required: true
     description: Product JSON suite or module with a default suite export.
+  directory:
+    description: Product checkout directory.
+    default: "."
+    required: false
   allow-missing:
     required: false
     default: "false"
@@ -21,11 +25,13 @@ runs:
     - id: render
       shell: bash
       env:
+        PRODUCT_DIRECTORY: ${{ inputs.directory }}
         SUITE: ${{ inputs.suite }}
         ALLOW_MISSING: ${{ inputs.allow-missing }}
       run: |
         set -euo pipefail
         root="$(cd "$GITHUB_ACTION_PATH/../.." && pwd)"
+        cd "$PRODUCT_DIRECTORY"
         file="$RUNNER_TEMP/suite.json"
         if [[ ! -e "$SUITE" && "$ALLOW_MISSING" == true ]]; then
           echo '{"version":1,"cases":[]}' > "$file"

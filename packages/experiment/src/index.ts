@@ -49,3 +49,4 @@ export {
 } from "./store";
 export { smokeFromFiles, type SmokeReport } from "./smoke";
 export { renderSmokeSuite } from "./smoke/render";
+export { addSmokeCase, uncoveredSkills } from "./smoke/author";

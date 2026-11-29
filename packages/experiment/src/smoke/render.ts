@@ -1,18 +1,16 @@
+import { stat } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import { suiteSchema } from "./suite";
+import { discoverSuite, readSuite } from "./discover";
 
 export async function renderSmokeSuite(file: string) {
-  const absolute = path.resolve(file);
-  const source: unknown = absolute.endsWith(".json")
-    ? await Bun.file(absolute).json()
-    : (await import(pathToFileURL(absolute).href)).default;
-  const checked = suiteSchema.safeParse(source);
-  if (!checked.success)
+  try {
+    const absolute = path.resolve(file);
     return {
-      problem: checked.error.issues
-        .map((issue) => issue.path.join(".") + ": " + issue.message)
-        .join("\n"),
-    } as const;
-  return { suite: checked.data } as const;
+      suite: (await stat(absolute)).isDirectory()
+        ? await discoverSuite(absolute)
+        : await readSuite(absolute),
+    };
+  } catch (error) {
+    return { problem: error instanceof Error ? error.message : "Cannot read suite: " + file };
+  }
 }

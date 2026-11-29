@@ -18,6 +18,7 @@ The `agent-evals` command. It parses arguments, calls the other packages, and pr
 - `src/main.ts`: the entry point and `runCommand`.
 - `src/experiment/`: the `init`, `freeze`, and `run` commands, and the files of the example experiment.
 - `src/compare/`: the `compare` command: its arguments, the loading of one or two result locations, and the choice of arms and metric.
+- `src/smoke.ts`: case authoring, listing, rendering, and the local or PR case report.
 - `src/product.json`: the product name and version. Release Please writes the version.
 - `bin/agent-evals.mjs`: the Node launcher of the published package. It finds Bun and starts the bundle.
 - `scripts/`: `build.ts` writes `dist/agent-evals.js`, and `stage.ts` writes the package to publish in `out/package`.
@@ -34,5 +35,3 @@ The `agent-evals` command. It parses arguments, calls the other packages, and pr
 Run `bun test` in this folder. The tests use synthetic data and public fixtures, and they call no model.
 
 Update this file in the same commit when you change the package purpose, public exports, dependencies, or a rule above.
-
-The smoke command renders a product suite and reports a benchmark or a paired check.

@@ -1,5 +1,11 @@
 import { parseArgs } from "node:util";
-import { renderSmokeSuite, smokeFromFiles, type SmokeReport } from "@agent-evals/experiment";
+import {
+  addSmokeCase,
+  uncoveredSkills,
+  renderSmokeSuite,
+  smokeFromFiles,
+  type SmokeReport,
+} from "@agent-evals/experiment";
 import { failed, succeeded } from "./outcome";
 
 function markdownCell(value: string) {
@@ -9,6 +15,17 @@ function markdownCell(value: string) {
     .replaceAll(">", "&gt;")
     .replaceAll(/[^\S ]/g, " ")
     .replaceAll(/([\\|`*_\[\]()!@#])/g, "\\$1");
+}
+
+function fileLink(file: string) {
+  const label = markdownCell(file);
+  const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, CANDIDATE_SHA } = process.env;
+  if (!GITHUB_SERVER_URL || !GITHUB_REPOSITORY || !CANDIDATE_SHA) return label;
+  const encoded = file
+    .split("/")
+    .map((part) => encodeURIComponent(part).replaceAll("(", "%28").replaceAll(")", "%29"))
+    .join("/");
+  return `[${label}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${CANDIDATE_SHA}/${encoded})`;
 }
 
 function markdown(report: SmokeReport) {
@@ -26,21 +43,66 @@ function markdown(report: SmokeReport) {
     `${report.cases.length} selected. Model: ${markdownCell(report.provider)}/${markdownCell(report.model)}. Gate: ${report.blocking ? "blocking" : "advisory"}.`,
     `${usage.calls} calls. ${usage.inputTokens} input tokens, ${usage.outputTokens} output tokens. Estimated cost: $${usage.estimatedUsd.toFixed(5)}. Reserved for unknown usage: $${usage.unsettledUsd.toFixed(5)}. ${usage.seconds.toFixed(1)} seconds.`,
   ];
+  for (const file of report.uncovered)
+    lines.push("", "Changed skill without a case: " + fileLink(file));
   if (report.cases.length)
     lines.push(
       "",
       "| Case and standard | Selection | Base | Candidate | Result |",
       "| --- | --- | --- | --- | --- |",
     );
-  for (const row of report.cases)
-    lines.push(
-      `| ${markdownCell(row.id)}: ${markdownCell(row.description)} | ${markdownCell(row.reason)} | ${row.base.map(markdownCell).join(", ") || "none"} | ${row.candidate.map(markdownCell).join(", ") || "none"} | ${row.status} |`,
+  for (const row of report.cases) {
+    const files = [...new Set([row.source, row.definition])].filter((file): file is string =>
+      Boolean(file),
     );
+    const links = files.length ? " (" + files.map(fileLink).join(", ") + ")" : "";
+    lines.push(
+      `| ${markdownCell(row.id)}: ${markdownCell(row.description)}${links} | ${markdownCell(row.reason)} | ${row.base.map(markdownCell).join(", ") || "none"} | ${row.candidate.map(markdownCell).join(", ") || "none"} | ${row.status} |`,
+    );
+  }
   return lines.join("\n") + "\n";
 }
 
 export async function smokeCommand(args: readonly string[]) {
   try {
+    if (args[0] === "add") {
+      const { values, positionals } = parseArgs({
+        args: args.slice(1),
+        allowPositionals: true,
+        options: { "new-skill": { type: "boolean", default: false } },
+      });
+      const [folder, id] = positionals;
+      if (!folder || !id || positionals.length !== 2)
+        return failed("Usage: agent-evals smoke add FOLDER CASE-ID [--new-skill]");
+      const result = await addSmokeCase({
+        directory: process.cwd(),
+        folder,
+        id,
+        newSkill: values["new-skill"],
+      });
+      return result.created
+        ? succeeded(
+            "Created " +
+              result.created.join(", ") +
+              ". Edit the example and run agent-evals smoke list.\n",
+          )
+        : failed(result.problem);
+    }
+    if (args[0] === "list") {
+      if (args.length > 2) return failed("Usage: agent-evals smoke list [SUITE]");
+      const result = await renderSmokeSuite(args[1] ?? ".");
+      if (!result.suite) return failed(result.problem);
+      const lines = result.suite.cases.map((item) =>
+        [item.id, item.description, item.source, item.definition].filter(Boolean).join(" | "),
+      );
+      return succeeded(
+        [
+          result.suite.cases.length + " registered cases",
+          ...lines,
+          ...uncoveredSkills(result.suite).map((file) => "No case: " + file),
+        ].join("\n") + "\n",
+      );
+    }
     if (args[0] === "render") {
       const [, file] = args;
       if (!file || args.length !== 2) return failed("Usage: agent-evals smoke render SUITE");
@@ -83,7 +145,8 @@ export async function smokeCommand(args: readonly string[]) {
     return report.blocking && (report.failed || report.incomplete)
       ? { ...result, exitCode: 1 as const }
       : result;
-  } catch {
+  } catch (error) {
+    if (args[0] === "add" && error instanceof Error) return failed(error.message);
     return failed("Smoke run incomplete. Check the arguments, JSON input files and settings.");
   }
 }

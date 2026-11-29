@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { uncoveredSkills } from "./author";
 import { meets } from "./standard";
 import type { Scenario, SmokeSuite } from "./suite";
 
@@ -25,6 +26,8 @@ type CaseResult = {
   description: string;
   reason: string;
   status: Status;
+  definition?: string;
+  source?: string;
   base: string[];
   candidate: string[];
 };
@@ -104,6 +107,8 @@ export async function runSmoke(options: Options) {
       description,
       reason,
       status: "incomplete",
+      ...(next?.definition && { definition: next.definition }),
+      ...(next?.source && { source: next.source }),
       base: [],
       candidate: [],
     };
@@ -151,5 +156,7 @@ export async function runSmoke(options: Options) {
     (row) => row.status === "incomplete" || row.status === "inconsistent",
   );
   const failed = cases.some((row) => row.status === "regression" || row.status === "failure");
-  return { cases, incomplete, failed };
+  const changed = new Set(options.changed);
+  const uncovered = uncoveredSkills(options.candidate).filter((skill) => changed.has(skill));
+  return { cases, uncovered, incomplete: incomplete || uncovered.length > 0, failed };
 }

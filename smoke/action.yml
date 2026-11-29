@@ -7,6 +7,12 @@ inputs:
   candidate:
     description: Rendered candidate suite.
     required: true
+  base-revision:
+    description: Commit used to render the base suite.
+    required: false
+  candidate-revision:
+    description: Commit used to render the candidate suite.
+    required: false
   settings:
     description: JSON with provider, model, selector, gate and limits.
     required: false
@@ -41,6 +47,8 @@ runs:
         POST_COMMENT: ${{ inputs.comment }}
         GH_TOKEN: ${{ inputs.github-token }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
+        CANDIDATE_SHA: ${{ inputs.candidate-revision }}
+        BASE_SHA: ${{ inputs.base-revision }}
         PR_HEAD: ${{ github.event.pull_request.head.sha }}
         FILE_COUNT: ${{ github.event.pull_request.changed_files }}
       run: bash "$GITHUB_ACTION_PATH/report.sh"

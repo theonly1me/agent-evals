@@ -89,3 +89,9 @@ jobs:
           REPORT: ${{ steps.smoke.outputs.report }}
         run: |
           grep -F 'incomplete: missing OPENAI\_API\_KEY' "$REPORT"
+
+  reusable-smoke:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/prompt-evals.yml
+    with:
+      comment: false

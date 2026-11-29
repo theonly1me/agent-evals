@@ -1,0 +1,7 @@
+{
+  "description": "Add a second case to an existing skill.",
+  "input": "The skill already exists at skills/shipping. Give only the CLI command to add a case with ID overseas-code.",
+  "standard": {
+    "text": "agent-evals smoke add skills/shipping overseas-code"
+  }
+}

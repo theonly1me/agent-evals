@@ -1,6 +1,6 @@
 # @agent-evals/experiment
 
-The runner: it reads an experiment, freezes its design, runs each arm on each task, and writes run records.
+This package runs frozen experiments and prompt smoke checks.
 
 <!-- package-facts:start -->
 
@@ -15,6 +15,7 @@ The runner: it reads an experiment, freezes its design, runs each arm on each ta
 
 ## Owns
 
+- `src/smoke/`: case scaffolding, discovery, rendering, model calls, budgets, and per-case grades.
 - `src/spec.ts`: the experiment file schema and `loadExperiment`.
 - `src/lock.ts`: `freezeExperiment`, `checkLock`, and the digest of the design and of each input file.
 - `src/schedule.ts`: the seeded order of the tasks and of the arms.
@@ -46,5 +47,3 @@ The runner: it reads an experiment, freezes its design, runs each arm on each ta
 Run `bun test` in this folder. The tests use synthetic data and public fixtures, and they call no model.
 
 Update this file in the same commit when you change the package purpose, public exports, dependencies, or a rule above.
-
-The smoke runner matches changed paths, calls the configured model, and checks a product standard on both revisions.

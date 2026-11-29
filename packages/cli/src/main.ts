@@ -13,7 +13,10 @@ Commands:
   agent-evals init       Write an example experiment.
   agent-evals freeze     Freeze the design of an experiment.
   agent-evals run        Run a frozen experiment and give the verdict.
-  agent-evals smoke      Check prompt standards in one suite or across two revisions.
+  agent-evals smoke add FOLDER CASE-ID [--new-skill]   Create an editable case.
+  agent-evals smoke list [SUITE]                       List cases and skill coverage.
+  agent-evals smoke render SUITE                       Render cases without a model.
+  agent-evals smoke FILE [--base FILE]                 Run a benchmark or compare revisions.
   agent-evals compare    Give a verdict on two arms from saved results.
   agent-evals --version  Print the version.
 

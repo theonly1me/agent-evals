@@ -1,0 +1,106 @@
+name: Prompt evals
+
+on:
+  workflow_call:
+    inputs:
+      suite:
+        type: string
+        default: "."
+      settings:
+        type: string
+        default: "{}"
+      environment:
+        type: string
+      comment:
+        type: boolean
+        default: true
+    secrets:
+      OPENAI_API_KEY:
+        required: false
+      ANTHROPIC_API_KEY:
+        required: false
+      MODEL_API_KEY:
+        required: false
+
+concurrency:
+  group: agent-evals-smoke-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [base, candidate]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: framework
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.revision == 'base' && github.event.pull_request.base.sha || github.sha }}
+          path: product
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.2
+      - name: Prepare product prompt builders
+        if: hashFiles('product/.github/agent-evals-prepare.sh') != ''
+        working-directory: product
+        run: bash .github/agent-evals-prepare.sh
+      - id: render
+        uses: ./framework/smoke/render
+        with:
+          directory: product
+          suite: ${{ inputs.suite }}
+          allow-missing: ${{ matrix.revision == 'base' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: agent-evals-${{ matrix.revision }}
+          path: ${{ steps.render.outputs.file }}
+          if-no-files-found: error
+          retention-days: 1
+
+  smoke:
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: ${{ inputs.environment }}
+    steps:
+      - id: framework
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: framework
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: agent-evals-*
+          path: suites
+      - uses: ./framework/smoke
+        if: ${{ !cancelled() && steps.framework.outcome != 'failure' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+        with:
+          base: suites/agent-evals-base/suite.json
+          candidate: suites/agent-evals-candidate/suite.json
+          base-revision: ${{ github.event.pull_request.base.sha }}
+          candidate-revision: ${{ github.sha }}
+          settings: ${{ inputs.settings }}
+          comment: ${{ inputs.comment }}
