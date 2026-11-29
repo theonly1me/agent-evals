@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/theonly1me/agent-evals/compare/v0.3.0...v0.3.1) (2026-11-29)
+
+
+### Features
+
+* run prompt standards in benchmarks and pull requests ([#26](https://github.com/theonly1me/agent-evals/issues/26)) ([32123e5](https://github.com/theonly1me/agent-evals/commit/32123e5c0eddf336d1e39b14411348fa1430f39d))
+
 ## [0.3.0](https://github.com/theonly1me/agent-evals/compare/v0.2.0...v0.3.0) (2026-11-17)
 
 
