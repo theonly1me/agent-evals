@@ -1,6 +1,6 @@
 # Working on agent-evals
 
-agent-evals is the experiment harness for coding agents. It tells the user if a change made an agent better, and if the difference is real.
+Use `smoke` to check specific prompt or skill behavior. Use `compare` or a frozen experiment for a statistical verdict across tasks. Start with the [prompt standards guide](docs/prompt-standards.md) when adding a case.
 
 Follow `CONTRIBUTING.md` when you edit code or prose. Read a package `AGENTS.md` before you change that package.
 

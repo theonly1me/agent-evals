@@ -8,6 +8,8 @@ An experiment on a real agent also needs a subject that starts Claude Code or Co
 
 ## Decision
 
+The `run` command applies these sandbox rules to agent processes. The [smoke workflow](../prompt-standards.md) renders product code and evaluates prompts in separate jobs.
+
 ### Two sandboxes behind one interface
 
 The experiment file has a `sandbox` field: `host` (the default) or `docker`. A sandbox starts one program with a workspace, a home folder, and a set of environment variables.

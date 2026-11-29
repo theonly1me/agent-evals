@@ -6,7 +6,7 @@ A person changes an agent setup: a skill, an instruction file, a prompt, a model
 
 ## Decision
 
-The product is one verdict for each comparison: better, worse, or not conclusive. A verdict that is not conclusive gives the number of units still needed.
+A statistical comparison gives one verdict across tasks: better, worse, or not conclusive. A smoke check reports whether each example met its standard. [Decision 008](008-pull-requests-agents-and-examples.md) defines the smoke gate. A verdict that is not conclusive gives the number of units still needed.
 
 - **Unit of analysis.** The task is the unit. Each task gives one difference: the mean score of the candidate arm minus the mean score of the baseline arm. With one task, the unit is the run, and the comparison says that the result does not generalize across tasks.
 - **Interval.** A percentile bootstrap of the task differences, with 10,000 rounds and a fixed seed.

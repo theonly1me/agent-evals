@@ -6,7 +6,7 @@ Most people who evaluate coding agents already use a harness, such as Harbor, In
 
 ## Decision
 
-agent-evals reads result files. It never starts another harness, and it does not depend on one.
+The `compare` command imports saved result files without running the source harness. For a live prompt check, `smoke` calls the configured model. See [decision 008](008-pull-requests-agents-and-examples.md).
 
 - **`@agent-evals/importers`** turns a location into run records. It reads a Harbor job folder, an Inspect AI log dump, a promptfoo JSON output, and a JSONL file of run records. It depends only on `records`.
 - **`@agent-evals/audit`** checks the records: the balance of the arms, the failure counts, and the versions. It lists the checks that only the agent-evals runner can make as not checked. It depends only on `records`.

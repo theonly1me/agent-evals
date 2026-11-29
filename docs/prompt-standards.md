@@ -2,7 +2,42 @@
 
 A suite describes the behavior a product expects from its prompts. Run it once to benchmark a model. Add a base suite to check a change.
 
-## Define a case
+## Add a case
+
+Run these commands from the root of the product repository. For a source checkout, use `bun run /path/to/agent-evals/packages/cli/src/main.ts` in place of `agent-evals`.
+
+```sh
+agent-evals smoke add skills/shipping destination-code --new-skill
+agent-evals smoke add skills/shipping overseas-destination
+agent-evals smoke list
+```
+
+The first command creates `skills/shipping/SKILL.md` and `destination-code.eval.json`. The second creates another case using the same skill. Edit the generated example to match an actual requirement. Give each case a unique filename. The filename before `.eval.json` becomes its stable ID.
+
+A case beside a skill can contain just the description, input, and expected response:
+
+```json
+{
+  "description": "Return the destination code without extra words.",
+  "input": "The destination code is LIL.",
+  "standard": { "text": "LIL" }
+}
+```
+
+The renderer reads the adjacent `SKILL.md` as the prompt. It watches both files. For a standalone case under `evals/`, supply `prompt` in the case. Use `watch` for other files that directly affect the behavior.
+
+By default, discovery searches `skills/` and `evals/` recursively. To use other folders or production prompt builders, add `agent-evals.json` at the repository root:
+
+```json
+{
+  "roots": ["skills", "evals"],
+  "suites": ["src/prompts/evals.ts"]
+}
+```
+
+Each path is relative to the repository root. The `roots` setting replaces the default folders. The optional `suites` list loads existing suite files. New examples under a root need no registration. Run authoring, listing, and rendering without provider credentials because suite modules execute product code.
+
+## Use a suite file
 
 Save this file as `evals/prompts.json`. A JavaScript or TypeScript module can also export the suite as its default export. Use a module to call a production prompt builder with synthetic input.
 
@@ -31,39 +66,51 @@ Check `text` for a plain response. For structured output, provide an object JSON
 
 ## Run it once
 
-Install the CLI version that includes the smoke command. Set `OPENAI_API_KEY` in the model process. A module can run arbitrary product code, so render it in a separate process without credentials.
+Use a CLI revision with the smoke command. In a credential-free process, render the repository directory or an explicit suite file:
 
 ```sh
-agent-evals smoke render evals/prompts.json > candidate.json
+agent-evals smoke render . > candidate.json
+```
+
+In the model process, set the configured provider credential and run:
+
+```sh
 agent-evals smoke candidate.json --format json
 ```
 
-Run the same command with `--base base.json --changed paths.json` for a paired check. The paths file is a JSON array of changed filenames. Omit it to run all cases. The existing `freeze`, `run`, and `compare` commands support repeated experiments and statistical reports.
+Add `--base base.json --changed paths.json` for a paired check. The paths file is a JSON array of changed filenames. Omit it to run every case. Use a frozen experiment to measure a difference across tasks.
 
 ## Run in GitHub Actions
 
-1. Trigger the workflow on `pull_request`. Cancel superseded runs for the same pull request.
-2. In separate read-only jobs, check out the base and head commits without persisted Git credentials.
-3. Install the product dependencies that its prompt builders need.
-4. Run the `smoke/render` Action on each revision. Pass the suite path as `suite`.
-5. Upload the returned `file` as a short-lived artifact named for its revision.
-6. Download both artifacts into a fresh job. Give this job a 25-minute timeout.
-7. Run the `smoke` Action with the two suite files and the model credential. Pin both Actions to the same commit.
-8. Give the report job `pull-requests: write` to update the PR comment. The job summary also contains the report.
-
-The following step assumes the two artifacts contain a file named `suite.json`. Replace `REVISION` with the reviewed commit.
+Copy this file to `.github/workflows/prompt-evals.yml` in the product repository. Use the same caller for new cases. Store the provider key in a GitHub Actions secret.
 
 ```yaml
-- uses: theonly1me/agent-evals/smoke@REVISION
-  env:
-    OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-  with:
-    base: base/suite.json
-    candidate: candidate/suite.json
-    settings: '{"model":"gpt-6-luna","selector":"decisions","blocking":false}'
+name: Prompt evals
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  prompts:
+    uses: theonly1me/agent-evals/.github/workflows/prompt-evals.yml@c0b3830f6397ae8a6b1fbc0e54c15e4446ce0fdd
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-Use `allow-missing: "true"` in the base render job when introducing a suite. Never run product code in the job with credentials. On forks, GitHub usually withholds model credentials. The report marks affected cases incomplete.
+The workflow renders the base and proposed merge on separate runners. A fresh job receives the rendered JSON, calls the model, and updates one PR comment. GitHub can withhold credentials or comment access on forks. The job summary still shows the result. For a changed skill in a configured root without a matching case, the report names the skill and marks coverage incomplete.
+
+The caller accepts these optional inputs:
+
+- `suite` selects a directory or a single suite file. The default is the repository root.
+- `settings` accepts the JSON settings below. For example, `'{"selector":"decisions","blocking":true}'` enables model selection and a blocking gate.
+- `environment` selects a GitHub environment for the model job.
+- `comment: false` keeps the report in the job summary.
+
+If product prompt builders need dependencies, commit their setup commands to `.github/agent-evals-prepare.sh`. The workflow runs that script from the product root only during rendering. Data-only cases need no setup script.
+
+To use Anthropic, map the `ANTHROPIC_API_KEY` secret or configure federation. For another provider, map its secret to `MODEL_API_KEY` and set `keyEnv` to that name. Custom workflows can still use the separate `smoke/render` and `smoke` Actions.
 
 ## Configure the model and limits
 
@@ -79,6 +126,8 @@ The Action accepts JSON in `settings`. The local CLI reads the same JSON from `A
 | `minutes`, `caseSeconds`, `maxOutputTokens` | Default to 20 minutes per run, 180 seconds per case, and 1024 output tokens per call.                                                     |
 | `blocking`                                  | Defaults to false. A repository can enable it and make the job a required status check.                                                   |
 
-For Anthropic, set `ANTHROPIC_API_KEY` or configure a GitHub workload identity with `id-token: write`. Set the Anthropic federation rule and organization IDs in the model job. Supply a service account ID or workspace ID when your rule requires one. The runner can read a configured identity token file or request a GitHub identity token. [Anthropic setup](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions)
+For Anthropic, set `ANTHROPIC_API_KEY` or configure a GitHub workload identity with `id-token: write`. Set the repository or environment variables `ANTHROPIC_FEDERATION_RULE_ID` and `ANTHROPIC_ORGANIZATION_ID` for the shared workflow. Supply a service account ID or workspace ID when your rule requires one. The runner can read a configured identity token file or request a GitHub identity token. [Anthropic setup](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions)
 
 A regression requires two base passes and two candidate failures on the same standard. Both revisions failing indicates an existing failure. A mixed confirmation is inconclusive. New cases report their own outcomes. A changed fixture, changed standard, or removed case requires review. A provider failure, timeout, or budget limit leaves the result incomplete. A small sample measures the cases that ran. Use a larger experiment to estimate the effect across tasks.
+
+In a paired check, new cases report `new-pass` or `new-failure`. A blocking gate fails on a confirmed regression or incomplete coverage. A new or existing failure still appears in the report. A one-off blocking benchmark fails for a case that misses its standard.

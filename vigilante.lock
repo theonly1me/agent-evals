@@ -22,6 +22,13 @@ powers = [
     "third_party_action:theonly1me/vigilante",
 ]
 
+[ci.".github/workflows/prompt-evals.yml"]
+powers = [
+    "secret:ANTHROPIC_API_KEY",
+    "secret:MODEL_API_KEY",
+    "secret:OPENAI_API_KEY",
+]
+
 [ci.".github/workflows/release.yml"]
 powers = [
     "token_write:contents",

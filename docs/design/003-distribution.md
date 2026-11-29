@@ -14,7 +14,9 @@ agent-evals uses the release design of shadowclone.
 - **A release is a merge.** Release Please keeps a release pull request from the conventional commits on `main`. The merge of that pull request makes the tag. The release workflow then stages the package and publishes it with provenance, from the `npm` environment.
 - **The workspace packages stay private.** The bundle holds their code, so the published package depends only on `bun`.
 
-The first plan was a compiled binary for each platform. The bundle is 122 KB, against about 60 MB for each binary. It needs one package and not five. A TypeScript experiment file also loads in a real Bun runtime.
+The first plan was a compiled binary for each platform. At the time of this decision, the bundle was 122 KB, against about 60 MB for each binary. It needs one package and not five. A TypeScript experiment file also loads in a real Bun runtime.
+
+The reusable prompt workflow checks out the calling repository and the framework revision separately. Its model job runs the CLI from that framework revision. [Decision 008](008-pull-requests-agents-and-examples.md) describes the Actions.
 
 ## Consequences
 

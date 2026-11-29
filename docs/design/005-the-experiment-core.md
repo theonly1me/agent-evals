@@ -12,7 +12,9 @@ agent-evals needs its own runner, so that it can prevent these faults and prove 
 
 ## Decision
 
-A new package, `@agent-evals/experiment`, runs an experiment and writes run records. It depends on `records` and `statistics`. The `cli` package gets the commands `init`, `freeze`, and `run`.
+This decision covers frozen experiments. For a single-turn prompt standard, use the smoke runner in [decision 008](008-pull-requests-agents-and-examples.md).
+
+The `@agent-evals/experiment` package runs a frozen experiment and writes run records. It depends on `records` and `statistics`. The `cli` package gets the commands `init`, `freeze`, and `run`.
 
 ### The experiment file
 

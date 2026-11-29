@@ -1,10 +1,17 @@
 # agent-evals
 
-The experiment harness for coding agents. It answers one question: did this change make the agent better, and is the difference real?
+Check whether a prompt or skill still follows a product rule. Run an example once, or let CI compare the base and proposed changes. For a statistical verdict across tasks, compare saved results or run a frozen experiment.
 
-You change a skill, an instruction file, a prompt, a model, or a tool. agent-evals compares the runs before and after the change. It gives one verdict: better, worse, or not conclusive. If the verdict is not conclusive, it tells you how many more tasks you need.
+## Add a prompt or skill eval
 
-**Status:** the `compare` command gives a verdict on saved results. The runner starts a command, Claude Code, or Codex, on the host or in Docker. The tests of the agent subjects use stand-in programs. The examples with a real agent have no results in this repository yet.
+From the product repository, use a CLI revision that includes the smoke authoring commands:
+
+```sh
+agent-evals smoke add skills/shipping destination-code --new-skill
+agent-evals smoke list
+```
+
+Edit the generated `SKILL.md` and `destination-code.eval.json`. For an existing skill, omit `--new-skill`. Each additional example in the configured folders gets picked up automatically. The [prompt standards guide](docs/prompt-standards.md) includes a copyable PR workflow and the steps for a one-off run.
 
 ## Compare two sets of results
 
@@ -55,7 +62,9 @@ npx @theonly1me/agent-evals run my-experiment
 
 ## In a pull request
 
-The GitHub Action posts the verdict as one comment on the pull request, and it updates that comment on each run.
+For prompt changes, copy the [prompt eval workflow](docs/prompt-standards.md#run-in-github-actions). It selects affected cases, compares both revisions and updates one PR comment. The default gate is advisory.
+
+For saved statistical results, use the root Action:
 
 ```yaml
 - uses: theonly1me/agent-evals@v0.3.0
@@ -68,7 +77,7 @@ The workflow needs the permission `pull-requests: write`. The output `verdict` i
 
 ## In a coding agent
 
-[`skills/agent-evals`](skills/agent-evals/SKILL.md) is a skill for Claude Code and Codex. Copy the folder into the skills folder of your agent. The agent then compares results or writes an experiment when you ask if a change helped.
+[`skills/agent-evals`](skills/agent-evals/SKILL.md) is a skill for Claude Code and Codex. Copy the folder into the skills folder of your agent. The agent can add a smoke case, review a PR report, compare saved results, or run a frozen experiment.
 
 ## Examples
 
@@ -79,7 +88,7 @@ The workflow needs the permission `pull-requests: write`. The output `verdict` i
 | [agent-experience](examples/agent-experience/README.md) | Two versions of the documentation of a tool as the arms.                                             |
 | [no-comments](examples/no-comments/README.md)           | A study with an agent, hidden tests, and two blind judges.                                           |
 
-## What agent-evals checks
+## What a statistical experiment checks
 
 | Question                                       | What agent-evals does                                                                                                  | Test                                       |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
@@ -95,7 +104,7 @@ The workflow needs the permission `pull-requests: write`. The output `verdict` i
 
 This comes from a survey of public documentation in November 2026. Harbor, Inspect AI, and promptfoo did not describe a paired test, a power analysis, or a frozen design.
 
-## How the verdict works
+## How the statistical verdict works
 
 - **The task is the unit.** Three repeats of one task are not three pieces of evidence. Each task gives one difference.
 - **Two conditions for a verdict.** A permutation test must give a p-value below 0.05, and the 95% interval must exclude zero.
@@ -108,5 +117,3 @@ This comes from a survey of public documentation in November 2026. Harbor, Inspe
 ## License
 
 MIT OR Apache-2.0
-
-Check a production prompt in CI with [prompt standards](docs/prompt-standards.md).

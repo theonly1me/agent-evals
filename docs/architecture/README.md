@@ -1,6 +1,6 @@
 # Architecture
 
-agent-evals turns run records into one verdict on a change. A run record is the result of one run of one arm on one task. The records come from the runner or from the result files of another harness.
+The smoke runner renders a product suite, selects cases, calls the provider, and grades each response against its standard. The CLI formats the case report. A separate statistical comparison turns run records into a verdict across tasks. A run record is the result of one run of one arm on one task. The records come from the runner or from the result files of another harness.
 
 ```mermaid
 flowchart LR
@@ -11,7 +11,10 @@ flowchart LR
   Records --> Audit["audit: balance, failures, versions"]
   Verdict --> Report["report: text, Markdown, HTML, JSON"]
   Audit --> Report
-  Report --> Cli["cli: init, freeze, run, compare"]
+  Report --> Cli["cli"]
+  Suite["skill examples or product suite"] --> Smoke["experiment: render, select, call, grade"]
+  Smoke --> Cli
+  Cli --> PR["PR report or local output"]
 ```
 
 ## Packages
@@ -24,7 +27,7 @@ flowchart LR
 | `@agent-evals/audit`      | Checks if the records support a fair comparison.             | `records`                                                 |
 | `@agent-evals/verdict`    | The comparison of two arms, the verdict, and the power plan. | `statistics`, `records`                                   |
 | `@agent-evals/report`     | Builds and renders the report.                               | `statistics`, `records`, `audit`, `verdict`               |
-| `@agent-evals/experiment` | Runs a frozen experiment and writes run records.             | `statistics`, `records`, `verdict`                        |
+| `@agent-evals/experiment` | Runs frozen experiments and evaluates prompt standards.      | `statistics`, `records`, `verdict`                        |
 | `@agent-evals/cli`        | The `agent-evals` command.                                   | `records`, `importers`, `verdict`, `report`, `experiment` |
 
 `tooling/src/boundaries/packages.ts` holds this graph, and `bun run lint` checks every import against it.

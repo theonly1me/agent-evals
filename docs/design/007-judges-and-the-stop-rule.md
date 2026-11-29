@@ -9,6 +9,8 @@ Two needs remain after the experiment core.
 
 ## Decision
 
+Frozen experiments can use judges and scheduled statistical tests. The [smoke gate](../prompt-standards.md) checks explicit standards on individual cases.
+
 ### Judges
 
 The experiment file has a `judges` list. A judge gives one metric. A judge is a command with the process protocol, or an agent (`claude-code` or `codex`) with a model.

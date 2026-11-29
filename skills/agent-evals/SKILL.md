@@ -1,13 +1,26 @@
 ---
 name: agent-evals
-description: Use when the user asks if a change made a coding agent better, or asks to compare two sets of agent results. Also use it when the user says "did this skill help?", "is this prompt better?", or "compare these eval runs". Runs a frozen experiment or reads saved results, and gives one verdict with its evidence. Not for a single run of an agent with no comparison.
+description: Add and review prompt or skill evals, run one-off smoke checks, compare saved results, or measure a change across tasks in a frozen experiment.
 ---
 
-# Give a verdict on a change to an agent
+# Evaluate a prompt or agent change
 
-agent-evals compares a baseline and a candidate. It gives one verdict: better, worse, or not conclusive. Run it with `npx @theonly1me/agent-evals`.
+## Add or review a smoke case
 
-## Rules
+1. From the consumer repository, run `agent-evals smoke list` to see registered cases and skills without a case.
+2. Run `agent-evals smoke add skills/NAME CASE-ID` to add an example to a skill. Include `--new-skill` to create the skill too.
+3. Edit the input, description, and expected output in the new `.eval.json` file. Keep the ID stable.
+4. Run `agent-evals smoke list` again. Check that the source and case paths match the intended behavior.
+5. For a one-off benchmark, render the suite without credentials. Run the rendered JSON with the approved model and budget.
+6. For PRs, use the framework's reusable prompt workflow. Review changed expectations, uncovered skills, incomplete cases, and confirmed regressions in its report.
+
+The [prompt standards guide](../../docs/prompt-standards.md) gives the file format and the copyable workflow. Use a revision that has the smoke authoring commands.
+
+## Statistical experiments and saved results
+
+Use `compare` for existing scores and a frozen experiment for repeated agent tasks. These commands give a statistical verdict.
+
+## Rules for statistical comparisons
 
 - Never say that a change is better from a difference of means. Give the verdict line of agent-evals and its evidence line.
 - If the verdict is not conclusive, say so. Give the number of tasks that the report asks for.
@@ -25,7 +38,7 @@ Use `compare` when results from Harbor, Inspect AI, promptfoo, or a JSONL file o
 3. If the command asks for a metric, add `--metric <name>`. Add `--lower-is-better` for a cost or a duration.
 4. Report the first two lines, and each audit check that failed.
 
-## If the user has no results
+## If the user needs a statistical verdict and has no results
 
 Write an experiment and run it.
 
