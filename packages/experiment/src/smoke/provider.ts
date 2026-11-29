@@ -42,7 +42,11 @@ export function languageModel(settings: Settings) {
   if (settings.provider === "anthropic") {
     const credentials = apiKey ? { apiKey } : federation();
     return credentials
-      ? { model: createAnthropic(credentials)(settings.model) }
+      ? {
+          model: createAnthropic({ ...credentials, baseURL: "https://api.anthropic.com/v1" })(
+            settings.model,
+          ),
+        }
       : { problem: `missing ${keyName} or federation configuration` };
   }
   if (!apiKey) return { problem: `missing ${keyName}` };
@@ -54,5 +58,5 @@ export function languageModel(settings: Settings) {
       ),
     };
   }
-  return { model: createOpenAI({ apiKey })(settings.model) };
+  return { model: createOpenAI({ apiKey, baseURL: "https://api.openai.com/v1" })(settings.model) };
 }

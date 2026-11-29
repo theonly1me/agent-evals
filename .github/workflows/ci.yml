@@ -87,4 +87,5 @@ jobs:
       - name: Check the incomplete result
         env:
           REPORT: ${{ steps.smoke.outputs.report }}
-        run: grep -F 'incomplete: missing OPENAI\_API\_KEY' "$REPORT"
+        run: |
+          grep -F 'incomplete: missing OPENAI\_API\_KEY' "$REPORT"

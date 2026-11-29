@@ -6,8 +6,12 @@ echo "report=$report" >> "$GITHUB_OUTPUT"
 arguments=(smoke "$CANDIDATE_SUITE" --base "$BASE_SUITE")
 if [[ -n "${PR_NUMBER:-}" ]]; then
   echo "Commit: \`$PR_HEAD\`" > "$report"
+  count="${FILE_COUNT:-}"
+  if [[ -z "$count" ]]; then
+    count="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .changed_files || true)"
+  fi
   if gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" > "$directory/pages.json" &&
-    jq -e --argjson count "${FILE_COUNT:-null}" 'add | length == $count' "$directory/pages.json" > /dev/null; then
+    jq -e --argjson count "${count:-null}" 'add | length == $count' "$directory/pages.json" > /dev/null; then
     jq '[.[][] | .filename, (.previous_filename // empty)] | unique' "$directory/pages.json" > "$paths"
     arguments+=(--changed "$paths")
   else
