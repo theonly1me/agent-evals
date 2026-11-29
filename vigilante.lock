@@ -7,7 +7,10 @@ powers = ["exec"]
 powers = ["exec"]
 
 [code."packages/experiment"]
-powers = ["exec"]
+powers = [
+    "exec",
+    "network",
+]
 
 [code.tooling]
 powers = ["exec"]
