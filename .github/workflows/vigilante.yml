@@ -21,4 +21,4 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: theonly1me/vigilante@c940774b8a3742ce1474a52c6d0290f863c3f48e
+      - uses: theonly1me/vigilante@604f60245bf116162051f1ccfe20c159fc852512
